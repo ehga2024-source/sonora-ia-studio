@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sonora IA Studio — Estudio Autónomo</title>
+  <style>
+    :root {
+      --bg: #0c0f17;
+      --panel: #141926;
+      --panel-2: #1b2234;
+      --border: #2a344d;
+      --text: #eef2ff;
+      --muted: #9aa7c7;
+      --accent: #5b8cff;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: #101420;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    select, input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 190px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .tracks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .track {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .track-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .track-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .mini-btn.active-mute {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: var(--danger);
+      color: #fca5a5;
+    }
+
+    .mini-btn.active-solo {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: var(--warn);
+      color: #fde68a;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 15px;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    button.success {
+      background: var(--accent-2);
+      color: #06210f;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 15px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .status-box {
+      background: #0d121d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Sonora IA Studio</h1>
+      <div style="font-size:0.85rem;color:var(--muted);">Producción autónoma en navegador · Letra intacta · 8 canales · Exportación WAV</div>
+    </div>
+    <span class="badge">100% GitHub / Autónomo</span>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>1. Estilo regional y ajuste musical</h2>
+      <div class="grid-3">
+        <div>
+          <label for="regionSelect">Región</label>
+          <select id="regionSelect">
+            <option value="Latinoamérica y Caribe" selected>Latinoamérica y Caribe</option>
+            <option value="Europa">Europa</option>
+            <option value="Norteamérica">Norteamérica</option>
+            <option value="Global">Global</option>
+          </select>
+        </div>
+        <div>
+          <label for="genreSelect">Género</label>
+          <select id="genreSelect">
+            <option value="Balada" selected>Balada</option>
+            <option value="Acústico / Folk">Acústico / Folk</option>
+            <option value="Pop">Pop</option>
+            <option value="Ambiental / Instrumental">Ambiental / Instrumental</option>
+          </select>
+        </div>
+        <div>
+          <label for="subgenreSelect">Subestilo</label>
+          <select id="subgenreSelect">
+            <option value="Balada romántica" selected>Balada romántica</option>
+            <option value="Balada acústica">Balada acústica</option>
+            <option value="Balada suave con piano">Balada suave con piano</option>
+            <option value="Arreglo íntimo">Arreglo íntimo</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-top:12px;">
+        <div>
+          <label for="bpmInput">Tempo (BPM)</label>
+          <input id="bpmInput" type="number" min="50" max="160" value="76" />
+        </div>
+        <div>
+          <label for="barsInput">Compases a generar/exportar</label>
+          <input id="barsInput" type="number" min="4" max="64" value="16" />
+        </div>
+        <div>
+          <label for="voiceModeSelect">Voz de la letra en navegador</label>
+          <select id="voiceModeSelect">
+            <option value="with-voice" selected>Leer letra intacta al reproducir</option>
+            <option value="instrumental-only">Solo instrumentos (sin voz TTS)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Letra intacta (no se altera ni resume)</h2>
+      <label for="lyricsArea">Escribe o pega tu letra completa</label>
+      <textarea id="lyricsArea" placeholder="Escribe aquí tu canción..."></textarea>
+      <div class="meta-row">
+        <span id="lyricsStats">0 líneas · 0 caracteres</span>
+        <span>Letra preservada tal como la escribes</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. Consola de 8 canales</h2>
+      <div id="tracksContainer" class="tracks-grid"></div>
+    </section>
+
+    <section class="card">
+      <h2>4. Reproducción, voz y exportación WAV</h2>
+      <div class="actions">
+        <button id="playBtn" class="primary">Reproducir arreglo + voz</button>
+        <button id="stopBtn" class="secondary">Detener</button>
+        <button id="exportWavBtn" class="success">Exportar mezcla WAV</button>
+      </div>
+      <div style="margin-top:12px;">
+        <div class="meta-row" style="margin-bottom:6px;">
+          <span>Registro de estudio autónomo</span>
+          <span id="clockDisplay">00:00</span>
+        </div>
+        <div id="logBox" class="status-box">Listo en modo autónomo desde GitHub Pages. Sin dependencias externas.</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const defaultTracks = [
+      { name: "Canal 1 · Voz guía (Letra)", role: "lead", vol: 0.85, muted: false, solo: false, command: "Voz principal clara con letra intacta" },
+      { name: "Canal 2 · Piano / Acordes", role: "chords", vol: 0.75, muted: false, solo: false, command: "Acordes cálidos y sostenidos" },
+      { name: "Canal 3 · Bajo", role: "bass", vol: 0.75, muted: false, solo: false, command: "Bajo profundo en tónica y quinta" },
+      { name: "Canal 4 · Arpegio / Guitarra", role: "arp", vol: 0.60, muted: false, solo: false, command: "Arpegio suave de acompañamiento" },
+      { name: "Canal 5 · Pad / Atmósfera", role: "pad", vol: 0.55, muted: false, solo: false, command: "Colchón armónico envolvente" },
+      { name: "Canal 6 · Pulso / Percusión suave", role: "perc", vol: 0.50, muted: false, solo: false, command: "Pulso rítmico discreto" },
+      { name: "Canal 7 · Melodía de apoyo", role: "counter", vol: 0.45, muted: false, solo: false, command: "Respuesta melódica sutil" },
+      { name: "Canal 8 · Bus / Ambiente", role: "amb", vol: 0.50, muted: false, solo: false, command: "Profundidad espacial del estudio" }
+    ];
+
+    const tracks = structuredClone(defaultTracks);
+    const tracksContainer = document.getElementById("tracksContainer");
+    const lyricsArea = document.getElementById("lyricsArea");
+    const lyricsStats = document.getElementById("lyricsStats");
+    const logBox = document.getElementById("logBox");
+    const clockDisplay = document.getElementById("clockDisplay");
+
+    let audioCtx = null;
+    let isPlaying = false;
+    let loopTimer = null;
+    let clockTimer = null;
+    let startTime = 0;
+
+    function logMsg(text) {
+      const stamp = new Date().toLocaleTimeString();
+      logBox.textContent = `[${stamp}] ${text}\n` + logBox.textContent;
+    }
+
+    function updateLyricsStats() {
+      const text = lyricsArea.value;
+      const lines = text.length ? text.split(/\r?\n/).length : 0;
+      lyricsStats.textContent = `${lines} líneas · ${text.length} caracteres`;
+    }
+
+    function renderTracks() {
+      tracksContainer.innerHTML = "";
+      tracks.forEach((t, idx) => {
+        const el = document.createElement("div");
+        el.className = "track";
+        el.innerHTML = `
+          <div class="track-top">
+            <span>${t.name}</span>
+            <div class="track-btns">
+              <button class="mini-btn ${t.solo ? "active-solo" : ""}" data-action="solo" data-idx="${idx}">S</button>
+              <button class="mini-btn ${t.muted ? "active-mute" : ""}" data-action="mute" data-idx="${idx}">M</button>
+            </div>
+          </div>
+          <label>Nivel: <span id="volVal-${idx}">${Math.round(t.vol * 100)}%</span></label>
+          <input type="range" min="0" max="1" step="0.01" value="${t.vol}" data-action="vol" data-idx="${idx}" />
+          <input type="text" value="${t.command}" placeholder="Indicación del canal..." data-action="cmd" data-idx="${idx}" />
+        `;
+        tracksContainer.appendChild(el);
+      });
+    }
+
+    tracksContainer.addEventListener("input", (e) => {
+      const idx = Number(e.target.dataset.idx);
+      const action = e.target.dataset.action;
+      if (Number.isNaN(idx)) return;
+      if (action === "vol") {
+        tracks[idx].vol = Number(e.target.value);
+        document.getElementById(`volVal-${idx}`).textContent = `${Math.round(tracks[idx].vol * 100)}%`;
+      } else if (action === "cmd") {
+        tracks[idx].command = e.target.value;
+      }
+    });
+
+    tracksContainer.addEventListener("click", (e) => {
+      const idx = Number(e.target.dataset.idx);
+      const action = e.target.dataset.action;
+      if (Number.isNaN(idx)) return;
+      if (action === "mute") {
+        tracks[idx].muted = !tracks[idx].muted;
+        renderTracks();
+      } else if (action === "solo") {
+        tracks[idx].solo = !tracks[idx].solo;
+        renderTracks();
+      }
+    });
+
+    function isTrackAudible(track) {
+      if (track.muted) return false;
+      const anySolo = tracks.some(t => t.solo);
+      return anySolo ? track.solo : true;
+    }
+
+    function getProgressionFreqs() {
+      const genre = document.getElementById("genreSelect").value;
+      const baseMap = {
+        "Balada": [261.63, 220.00, 174.61, 196.00], // C4, A3, F3, G3
+        "Acústico / Folk": [293.66, 220.00, 261.63, 196.00], // D4, A3, C4, G3
+        "Pop": [261.63, 196.00, 220.00, 174.61],
+        "Ambiental / Instrumental": [220.00, 174.61, 130.81, 196.00]
+      };
+      return baseMap[genre] || baseMap["Balada"];
+    }
+
+    function triggerBeat(ctx, dest, step, bpm) {
+      const beatSec = 60 / bpm;
+      const now = ctx.currentTime;
+      const chords = getProgressionFreqs();
+      const bar = Math.floor(step / 4);
+      const beatInBar = step % 4;
+      const root = chords[bar % chords.length];
+
+      // Canal 2: Acordes
+      if (isTrackAudible(tracks[1]) && beatInBar === 0) {
+        [1, 1.25, 1.5].forEach(ratio => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "triangle";
+          osc.frequency.setValueAtTime(root * ratio, now);
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.08 * tracks[1].vol, now + 0.04);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + beatSec * 3.8);
+          osc.connect(gain).connect(dest);
+          osc.start(now);
+          osc.stop(now + beatSec * 3.9);
+        });
+      }
+
+      // Canal 3: Bajo
+      if (isTrackAudible(tracks[2]) && (beatInBar === 0 || beatInBar === 2)) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        const freq = beatInBar === 0 ? root * 0.5 : root * 0.75;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.18 * tracks[2].vol, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + beatSec * 1.4);
+        osc.connect(gain).connect(dest);
+        osc.start(now);
+        osc.stop(now + beatSec * 1.5);
+      }
+
+      // Canal 4: Arpegio
+      if (isTrackAudible(tracks[3])) {
+        const arpNotes = [root, root * 1.25, root * 1.5, root * 2];
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(arpNotes[beatInBar % arpNotes.length], now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.06 * tracks[3].vol, now + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + beatSec * 0.85);
+        osc.connect(gain).connect(dest);
+        osc.start(now);
+        osc.stop(now + beatSec * 0.9);
+      }
+
+      // Canal 5: Pad
+      if (isTrackAudible(tracks[4]) && beatInBar === 0) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(root * 0.5, now);
+
+        const filter = ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(520, now);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.045 * tracks[4].vol, now + 0.25);
+        gain.gain.exponentialRampToValueAtTime(0.0007, now + beatSec * 3.9);
+
+        osc.connect(filter).connect(gain).connect(dest);
+        osc.start(now);
+        osc.stop(now + beatSec * 4.0);
+      }
+
+      // Canal 6: Percusión suave
+      if (isTrackAudible(tracks[5]) && (beatInBar === 1 || beatInBar === 3)) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(65, now + 0.08);
+        gain.gain.setValueAtTime(0.09 * tracks[5].vol, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.connect(gain).connect(dest);
+        osc.start(now);
+        osc.stop(now + 0.1);
+      }
+
+      // Canal 7: Melodía de apoyo
+      if (isTrackAudible(tracks[6]) && beatInBar === 2) {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(root * 1.5, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.05 * tracks[6].vol, now + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.0008, now + beatSec * 1.2);
+        osc.connect(gain).connect(dest);
+        osc.start(now);
+        osc.stop(now + beatSec * 1.25);
+      }
+    }
+
+    function speakLyricsIfEnabled() {
+      const mode = document.getElementById("voiceModeSelect").value;
+      const track1 = tracks[0];
+      if (mode !== "with-voice" || !isTrackAudible(track1)) return;
+      const text = lyricsArea.value.trim();
+      if (!text || !("speechSynthesis" in window)) return;
+
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "es-ES";
+      utter.volume = Math.min(1, Math.max(0, track1.vol));
+      window.speechSynthesis.speak(utter);
+    }
+
+    function startPlayback() {
+      stopPlayback();
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContextClass();
+
+      const masterGain = audioCtx.createGain();
+      const ambTrack = tracks[7];
+      masterGain.gain.value = isTrackAudible(ambTrack) ? Math.max(0.25, ambTrack.vol) : 0.7;
+      masterGain.connect(audioCtx.destination);
+
+      const bpm = Number(document.getElementById("bpmInput").value) || 76;
+      const stepMs = (60 / bpm) * 1000;
+      let step = 0;
+
+      isPlaying = true;
+      startTime = Date.now();
+      triggerBeat(audioCtx, masterGain, step++, bpm);
+      speakLyricsIfEnabled();
+
+      loopTimer = setInterval(() => {
+        if (!isPlaying || !audioCtx) return;
+        triggerBeat(audioCtx, masterGain, step++, bpm);
+      }, stepMs);
+
+      clockTimer = setInterval(() => {
+        const elapsed = Math.floor((Date.now() - startTime) / 1000);
+        const mm = String(Math.floor(elapsed / 60)).padStart(2, "0");
+        const ss = String(elapsed % 60).padStart(2, "0");
+        clockDisplay.textContent = `${mm}:${ss}`;
+      }, 500);
+
+      logMsg(`Reproduciendo en modo autónomo (${bpm} BPM · ${document.getElementById("regionSelect").value} · ${document.getElementById("subgenreSelect").value}).`);
+    }
+
+    function stopPlayback() {
+      isPlaying = false;
+      clearInterval(loopTimer);
+      clearInterval(clockTimer);
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (audioCtx) {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+      }
+      clockDisplay.textContent = "00:00";
+    }
+
+    function audioBufferToWav(buffer) {
+      const numChannels = buffer.numberOfChannels;
+      const sampleRate = buffer.sampleRate;
+      const format = 1; // PCM
+      const bitDepth = 16;
+      const samples = buffer.length;
+      const blockAlign = numChannels * (bitDepth / 8);
+      const byteRate = sampleRate * blockAlign;
+      const dataSize = samples * blockAlign;
+      const arrayBuffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(arrayBuffer);
+
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, format, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, byteRate, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, bitDepth, true);
+      writeStr(36, "data");
+      view.setUint32(40, dataSize, true);
+
+      let offset = 44;
+      const channels = [];
+      for (let c = 0; c < numChannels; c++) channels.push(buffer.getChannelData(c));
+
+      for (let i = 0; i < samples; i++) {
+        for (let c = 0; c < numChannels; c++) {
+          let s = Math.max(-1, Math.min(1, channels[c][i]));
+          s = s < 0 ? s * 0x8000 : s * 0x7fff;
+          view.setInt16(offset, s, true);
+          offset += 2;
+        }
+      }
+      return new Blob([arrayBuffer], { type: "audio/wav" });
+    }
+
+    async function exportWavMix() {
+      const bpm = Number(document.getElementById("bpmInput").value) || 76;
+      const bars = Number(document.getElementById("barsInput").value) || 16;
+      const totalBeats = bars * 4;
+      const beatSec = 60 / bpm;
+      const durationSec = totalBeats * beatSec + 1.0;
+      const sampleRate = 44100;
+
+      const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      const offlineCtx = new OfflineCtx(2, Math.ceil(durationSec * sampleRate), sampleRate);
+
+      for (let step = 0; step < totalBeats; step++) {
+        triggerBeat(offlineCtx, offlineCtx.destination, step, bpm);
+      }
+
+      const rendered = await offlineCtx.startRendering();
+      const wavBlob = audioBufferToWav(rendered);
+      const url = URL.createObjectURL(wavBlob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "sonora-ia-studio-mezcla.wav";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      logMsg(`Mezcla WAV exportada (${bars} compases a ${bpm} BPM) directamente desde el navegador.`);
+    }
+
+    lyricsArea.addEventListener("input", updateLyricsStats);
+    document.getElementById("playBtn").addEventListener("click", startPlayback);
+    document.getElementById("stopBtn").addEventListener("click", () => {
+      stopPlayback();
+      logMsg("Reproducción detenida.");
+    });
+    document.getElementById("exportWavBtn").addEventListener("click", exportWavMix);
+
+    updateLyricsStats();
+    renderTracks();
+  </script>
+</body>
+</html>
