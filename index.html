@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sonora IA Studio — Estudio Autónomo</title>
+  <style>
+    :root {
+      --bg: #0c0f17;
+      --panel: #141926;
+      --panel-2: #1b2234;
+      --border: #2a344d;
+      --text: #eef2ff;
+      --muted: #9aa7c7;
+      --accent: #5b8cff;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: #101420;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    select, input[type="text"], input[type="number"], textarea {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 190px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .tracks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .track {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .track-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .track-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+
+    .mini-btn.active-mute {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: var(--danger);
+      color: #fca5a5;
+    }
+
+    .mini-btn.active-solo {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: var(--warn);
+      color: #fde68a;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 15px;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    button.success {
+      background: var(--accent-2);
+      color: #06210f;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 15px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .status-box {
+      background: #0d121d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Sonora IA Studio</h1>
+      <div style="font-size:0.85rem;color:var(--muted);">Producción autónoma en navegador · Letra intacta · 8 canales · Exportación WAV</div>
+    </div>
+    <span class="badge">100% GitHub / Autónomo</span>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>1. Estilo regional y ajuste musical</h2>
+      <div class="grid-3">
+        <div>
+          <label for="regionSelect">Región</label>
+          <select id="regionSelect">
+            <option value="Latinoamérica y Caribe" selected>Latinoamérica y Caribe</option>
+            <option value="España y Mediterráneo">España y Mediterráneo</option>
+            <option value="Europa">Europa</option>
+            <option value="Norteamérica">Norteamérica</option>
+            <option value="Global">Global</option>
+          </select>
+        </div>
+        <div>
+          <label for="genreSelect">Género</label>
+          <select id="genreSelect">
+            <option value="Balada" selected>Balada</option>
+            <option value="Acústico / Folk">Acústico / Folk</option>
+            <option value="Pop">Pop</option>
+            <option value="Ambiental / Instrumental">Ambiental / Instrumental</option>
+          </select>
+        </div>
+        <div>
+          <label for="subgenreSelect">Subestilo</label>
+          <select id="subgenreSelect">
+            <option value="Balada romántica" selected>Balada romántica</option>
+            <option value="Balada acústica">Balada acústica</option>
+            <option value="Balada suave con piano">Balada suave con piano</option>
+            <option value="Bolero / Cantautor">Bolero / Cantautor</option>
+            <option value="Arreglo íntimo">Arreglo íntimo</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-top:12px;">
+        <div>
+          <label for="bpmInput">Tempo (BPM)</label>
+          <input id="bpmInput" type="number" min="50" max="160" value="76" />
+        </div>
+        <div>
+          <label for="barsInput">Compases a generar/exportar</label>
+          <input id="barsInput" type="number" min="4" max="64" value="16" />
+        </div>
+        <div>
+          <label for="voiceModeSelect">Voz de la letra en navegador</label>
+          <select id="voiceModeSelect">
+            <option value="with-voice" selected>Leer letra intacta al reproducir</option>
+            <option value="instrumental-only">Solo instrumentos (sin voz TTS)</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Letra intacta (no se altera ni resume)</h2>
+      <label for="lyricsArea">Escribe o pega tu letra completa</label>
+      <textarea id="lyricsArea" placeholder="Escribe aquí tu canción..."></textarea>
+      <div class="meta-row">
+        <span id="lyricsStats">0 líneas · 0 caracteres</span>
+        <span>Letra preservada tal como la escribes</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. Consola de 8 canales</h2>
+      <div id="tracksContainer" class="tracks-grid"></div>
+    </section>
+
+    <section class="card">
+      <h2>4. Reproducción, voz y exportación WAV</h2>
+      <div class="actions">
+        <button id="playBtn" class="primary">Reproducir arreglo + voz</button>
+        <button id="stopBtn" class="secondary">Detener</button>
+        <button id="exportWavBtn" class="success">Exportar mezcla WAV</button>
+      </div>
+      <div style="margin-top:12px;">
+        <div class="meta-row" style="margin-bottom:6px;">
+          <span>Registro de estudio autónomo</span>
+          <span id="clockDisplay">00:00</span>
+        </div>
+        <div id="logBox" class="status-box">Listo en modo autónomo desde GitHub Pages. Sin dependencias externas.</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const defaultTracks = [
+      { name: "Canal 1 · Voz guía (Letra)", role: "lead", vol: 0.85, muted: false, solo: false, command: "Voz principal clara con letra intacta" },
+      { name: "Canal 2 · Piano / Acordes", role: "chords", vol: 0.75, muted: false, solo: false, command: "Acordes expresivos con variaciones" },
+      { name: "Canal 3 · Bajo", role: "bass", vol: 0.78, muted: false, solo: false, command: "Bajo dinámico con notas de paso" },
+      { name: "Canal 4 · Arpegio / Guitarra", role: "arp", vol: 0.62, muted: false, solo: false, command: "Arpegio cambiante por compás" },
+      { name: "Canal 5 · Pad / Atmósfera", role: "pad", vol: 0.55, muted: false, solo: false, command: "Colchón armónico filtrado" },
+      { name: "Canal 6 · Pulso / Percusión suave", role: "perc", vol: 0.54, muted: false, solo: false, command: "Patrón rítmico variado" },
+      { name: "Canal 7 · Melodía de apoyo", role: "counter", vol: 0.48, muted: false, solo: false, command: "Frases melódicas de respuesta" },
+      { name: "Canal 8 · Bus / Ambiente", role: "amb", vol: 0.55, muted: false, solo: false, command: "Profundidad espacial del estudio" }
+    ];
+
+    const tracks = structuredClone(defaultTracks);
+    const tracksContainer = document.getElementById("tracksContainer");
+    const lyricsArea = document.getElementById("lyricsArea");
+    const lyricsStats = document.getElementById("lyricsStats");
+    const logBox = document.getElementById("logBox");
+    const clockDisplay = document.getElementById("clockDisplay");
+
+    let audioCtx = null;
+    let isPlaying = false;
+    let stepTimer = null;
+    let clockTimer = null;
+    let startTime = 0;
+
+    function logMsg(text) {
+      const stamp = new Date().toLocaleTimeString();
+      logBox.textContent = `[${stamp}] ${text}\n` + logBox.textContent;
+    }
+
+    function updateLyricsStats() {
+      const text = lyricsArea.value;
+      const lines = text.length ? text.split(/\r?\n/).length : 0;
+      lyricsStats.textContent = `${lines} líneas · ${text.length} caracteres`;
+    }
+
+    function renderTracks() {
+      tracksContainer.innerHTML = "";
+      tracks.forEach((t, idx) => {
+        const el = document.createElement("div");
+        el.className = "track";
+        el.innerHTML = `
+          <div class="track-top">
+            <span>${t.name}</span>
+            <div class="track-btns">
+              <button class="mini-btn ${t.solo ? "active-solo" : ""}" data-action="solo" data-idx="${idx}">S</button>
+              <button class="mini-btn ${t.muted ? "active-mute" : ""}" data-action="mute" data-idx="${idx}">M</button>
+            </div>
+          </div>
+          <label>Nivel: <span id="volVal-${idx}">${Math.round(t.vol * 100)}%</span></label>
+          <input type="range" min="0" max="1" step="0.01" value="${t.vol}" data-action="vol" data-idx="${idx}" />
+          <input type="text" value="${t.command}" placeholder="Indicación del canal..." data-action="cmd" data-idx="${idx}" />
+        `;
+        tracksContainer.appendChild(el);
+      });
+    }
+
+    tracksContainer.addEventListener("input", (e) => {
+      const idx = Number(e.target.dataset.idx);
+      const action = e.target.dataset.action;
+      if (Number.isNaN(idx)) return;
+      if (action === "vol") {
+        tracks[idx].vol = Number(e.target.value);
+        document.getElementById(`volVal-${idx}`).textContent = `${Math.round(tracks[idx].vol * 100)}%`;
+      } else if (action === "cmd") {
+        tracks[idx].command = e.target.value;
+      }
+    });
+
+    tracksContainer.addEventListener("click", (e) => {
+      const idx = Number(e.target.dataset.idx);
+      const action = e.target.dataset.action;
+      if (Number.isNaN(idx)) return;
+      if (action === "mute") {
+        tracks[idx].muted = !tracks[idx].muted;
+        renderTracks();
+      } else if (action === "solo") {
+        tracks[idx].solo = !tracks[idx].solo;
+        renderTracks();
+      }
+    });
+
+    function isTrackAudible(track) {
+      if (track.muted) return false;
+      const anySolo = tracks.some(t => t.solo);
+      return anySolo ? track.solo : true;
+    }
+
+    // Devuelve acordes (en Hz) variados según estilo, región y sección de 8 compases
+    function getChordVoicings(sectionIdx) {
+      const genre = document.getElementById("genreSelect").value;
+      const subgenre = document.getElementById("subgenreSelect").value;
+      const region = document.getElementById("regionSelect").value;
+
+      const progressions = {
+        "Balada": [
+          // Sección A: Cmaj7 - Am7 - Fmaj7 - G6
+          [
+            [261.63, 329.63, 392.00, 493.88],
+            [220.00, 261.63, 329.63, 392.00],
+            [174.61, 220.00, 261.63, 349.23],
+            [196.00, 246.94, 293.66, 329.63]
+          ],
+          // Sección B: Dm9 - G13 - Em7 - Am7
+          [
+            [293.66, 349.23, 440.00, 523.25],
+            [196.00, 246.94, 349.23, 440.00],
+            [329.63, 392.00, 493.88, 587.33],
+            [220.00, 261.63, 329.63, 392.00]
+          ]
+        ],
+        "Acústico / Folk": [
+          [
+            [293.66, 369.99, 440.00, 587.33], // D
+            [220.00, 261.63, 329.63, 440.00], // Am
+            [261.63, 329.63, 392.00, 523.25], // C
+            [196.00, 246.94, 293.66, 392.00]  // G
+          ],
+          [
+            [174.61, 220.00, 261.63, 392.00], // Fadd9
+            [220.00, 277.18, 329.63, 440.00], // A
+            [293.66, 349.23, 440.00, 523.25], // Dm7
+            [196.00, 246.94, 293.66, 349.23]  // G7
+          ]
+        ],
+        "Pop": [
+          [
+            [261.63, 329.63, 392.00, 493.88],
+            [196.00, 246.94, 293.66, 392.00],
+            [220.00, 261.63, 329.63, 392.00],
+            [174.61, 220.00, 261.63, 329.63]
+          ],
+          [
+            [220.00, 261.63, 329.63, 392.00],
+            [174.61, 220.00, 261.63, 349.23],
+            [261.63, 329.63, 392.00, 493.88],
+            [196.00, 246.94, 293.66, 369.99]
+          ]
+        ],
+        "Ambiental / Instrumental": [
+          [
+            [220.00, 261.63, 329.63, 493.88],
+            [174.61, 220.00, 261.63, 392.00],
+            [130.81, 196.00, 261.63, 329.63],
+            [196.00, 246.94, 293.66, 440.00]
+          ],
+          [
+            [174.61, 220.00, 329.63, 392.00],
+            [146.83, 220.00, 261.63, 329.63],
+            [196.00, 246.94, 329.63, 392.00],
+            [220.00, 261.63, 329.63, 392.00]
+          ]
+        ]
+      };
+
+      const pool = progressions[genre] || progressions["Balada"];
+      let selected = pool[sectionIdx % pool.length];
+
+      // Pequeño giro armónico cuando se elige Bolero / Cantautor o España y Mediterráneo
+      if (subgenre === "Bolero / Cantautor" || region === "España y Mediterráneo") {
+        selected = selected.map((chord, i) =>
+          i === 2 ? chord.map(n => n * 0.943874) : chord // semitono cromático de tensión
+        );
+      }
+      return selected;
+    }
+
+    function playTone(ctx, dest, { freq, type = "sine", start, dur, gainPeak = 0.08, filterFreq = null }) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+
+      gain.gain.setValueAtTime(0.0008, start);
+      gain.gain.linearRampToValueAtTime(Math.max(0.001, gainPeak), start + Math.min(0.04, dur * 0.25));
+      gain.gain.exponentialRampToValueAtTime(0.0007, start + dur);
+
+      if (filterFreq) {
+        const filter = ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(filterFreq, start);
+        osc.connect(filter).connect(gain).connect(dest);
+      } else {
+        osc.connect(gain).connect(dest);
+      }
+
+      osc.start(start);
+      osc.stop(start + dur + 0.02);
+    }
+
+    // Cada 'step' es una corchea (2 pasos por negra: 8 pasos por compás de 4/4)
+    function triggerEighthStep(ctx, dest, step, bpm) {
+      const eighthSec = (60 / bpm) / 2;
+      const now = ctx.currentTime;
+      const bar = Math.floor(step / 8);
+      const section = Math.floor(bar / 8);
+      const eighthInBar = step % 8;
+      const subgenre = document.getElementById("subgenreSelect").value;
+
+      const chords = getChordVoicings(section);
+      const chord = chords[bar % chords.length];
+      const root = chord[0];
+      const fifth = chord[2] || root * 1.5;
+
+      // Canal 2: Piano / Acordes con variación de voicing y acentos según compás
+      if (isTrackAudible(tracks[1])) {
+        const chordVariation = bar % 4;
+        if (eighthInBar === 0) {
+          chord.forEach((note, idx) => {
+            const shifted = chordVariation === 2 && idx === 0 ? note * 2 : note;
+            playTone(ctx, dest, {
+              freq: shifted,
+              type: "triangle",
+              start: now,
+              dur: eighthSec * 5.5,
+              gainPeak: 0.065 * tracks[1].vol,
+              filterFreq: 1800 + (bar % 4) * 350
+            });
+          });
+        } else if (eighthInBar === 4 && (bar % 2 === 1 || subgenre === "Bolero / Cantautor")) {
+          // Golpe suave de contratiempo en tiempo 3
+          chord.slice(1).forEach(note => {
+            playTone(ctx, dest, {
+              freq: note,
+              type: "triangle",
+              start: now,
+              dur: eighthSec * 3.0,
+              gainPeak: 0.045 * tracks[1].vol,
+              filterFreq: 1600
+            });
+          });
+        }
+      }
+
+      // Canal 3: Bajo con notas de paso, octava y quinta cambiantes
+      if (isTrackAudible(tracks[2])) {
+        const bassPattern = bar % 4;
+        if (eighthInBar === 0) {
+          playTone(ctx, dest, {
+            freq: root * 0.5,
+            type: "sine",
+            start: now,
+            dur: eighthSec * 2.6,
+            gainPeak: 0.19 * tracks[2].vol
+          });
+        } else if (eighthInBar === 3 && bassPattern >= 1) {
+          playTone(ctx, dest, {
+            freq: fifth * 0.5,
+            type: "sine",
+            start: now,
+            dur: eighthSec * 1.4,
+            gainPeak: 0.14 * tracks[2].vol
+          });
+        } else if (eighthInBar === 4) {
+          const bFreq = bassPattern === 2 ? root : fifth * 0.5;
+          playTone(ctx, dest, {
+            freq: bFreq,
+            type: "sine",
+            start: now,
+            dur: eighthSec * 2.5,
+            gainPeak: 0.17 * tracks[2].vol
+          });
+        } else if (eighthInBar === 7 && bassPattern === 3) {
+          // Nota de enlace hacia el siguiente compás
+          playTone(ctx, dest, {
+            freq: fifth * 0.5612,
+            type: "sine",
+            start: now,
+            dur: eighthSec * 0.9,
+            gainPeak: 0.12 * tracks[2].vol
+          });
+        }
+      }
+
+      // Canal 4: Arpegio / Guitarra que rota el dibujo cada compás
+      if (isTrackAudible(tracks[3])) {
+        const arpOrders = [
+          [0, 1, 2, 3, 2, 1, 2, 3],
+          [0, 2, 1, 3, 1, 2, 3, 2],
+          [3, 2, 1, 0, 2, 3, 1, 2],
+          [0, 1, 3, 2, 0, 2, 1, 3]
+        ];
+        const order = arpOrders[bar % arpOrders.length];
+        const noteIdx = order[eighthInBar];
+        const arpFreq = chord[noteIdx % chord.length];
+        const accent = eighthInBar % 2 === 0 ? 1.0 : 0.68;
+
+        playTone(ctx, dest, {
+          freq: arpFreq,
+          type: "sine",
+          start: now,
+          dur: eighthSec * 1.35,
+          gainPeak: 0.058 * tracks[3].vol * accent,
+          filterFreq: 2400
+        });
+      }
+
+      // Canal 5: Pad atmosférico con filtro que abre y cierra cada 2 compases
+      if (isTrackAudible(tracks[4]) && eighthInBar === 0 && bar % 2 === 0) {
+        const cutoff = 420 + ((bar / 2) % 4) * 180;
+        playTone(ctx, dest, {
+          freq: root * 0.5,
+          type: "sawtooth",
+          start: now,
+          dur: eighthSec * 15.5,
+          gainPeak: 0.042 * tracks[4].vol,
+          filterFreq: cutoff
+        });
+      }
+
+      // Canal 6: Pulso / Percusión suave con variantes rítmicas por compás
+      if (isTrackAudible(tracks[5])) {
+        const grooveVariant = bar % 3;
+        // Bombo suave en corchea 0 y variantes en 4 o 6
+        if (eighthInBar === 0 || (grooveVariant === 1 && eighthInBar === 4) || (grooveVariant === 2 && eighthInBar === 6)) {
+          const kickOsc = ctx.createOscillator();
+          const kickGain = ctx.createGain();
+          kickOsc.type = "sine";
+          kickOsc.frequency.setValueAtTime(145, now);
+          kickOsc.frequency.exponentialRampToValueAtTime(52, now + 0.11);
+          kickGain.gain.setValueAtTime(0.11 * tracks[5].vol, now);
+          kickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          kickOsc.connect(kickGain).connect(dest);
+          kickOsc.start(now);
+          kickOsc.stop(now + 0.13);
+        }
+
+        // Caja / rimshot suave en tiempos 2 y 6 (corcheas 2 y 6)
+        if (eighthInBar === 2 || eighthInBar === 6) {
+          playTone(ctx, dest, {
+            freq: subgenre === "Bolero / Cantautor" ? 290 : 230,
+            type: "triangle",
+            start: now,
+            dur: 0.07,
+            gainPeak: 0.055 * tracks[5].vol
+          });
+        }
+      }
+
+      // Canal 7: Melodía de apoyo en compases pares/impares alternados
+      if (isTrackAudible(tracks[6])) {
+        const melodySteps = bar % 2 === 0 ? [0, 3, 6] : [2, 5, 7];
+        if (melodySteps.includes(eighthInBar)) {
+          const melNote = chord[(eighthInBar + bar) % chord.length] * 1.5;
+          playTone(ctx, dest, {
+            freq: melNote,
+            type: "sine",
+            start: now,
+            dur: eighthSec * 1.8,
+            gainPeak: 0.048 * tracks[6].vol
+          });
+        }
+      }
+    }
+
+    function speakLyricsIfEnabled() {
+      const mode = document.getElementById("voiceModeSelect").value;
+      const track1 = tracks[0];
+      if (mode !== "with-voice" || !isTrackAudible(track1)) return;
+      const text = lyricsArea.value.trim();
+      if (!text || !("speechSynthesis" in window)) return;
+
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "es-ES";
+      utter.volume = Math.min(1, Math.max(0, track1.vol));
+      window.speechSynthesis.speak(utter);
+    }
+
+    function startPlayback() {
+      stopPlayback();
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContextClass();
+
+      const masterGain = audioCtx.createGain();
+      const ambTrack = tracks[7];
+      masterGain.gain.value = isTrackAudible(ambTrack) ? Math.max(0.25, ambTrack.vol) : 0.7;
+      masterGain.connect(audioCtx.destination);
+
+      const bpm = Number(document.getElementById("bpmInput").value) || 76;
+      const eighthMs = ((60 / bpm) / 2) * 1000;
+      let step = 0;
+
+      isPlaying = true;
+      startTime = Date.now();
+      triggerEighthStep(audioCtx, masterGain, step++, bpm);
+      speakLyricsIfEnabled();
+
+      stepTimer = setInterval(() => {
+        if (!isPlaying || !audioCtx) return;
+        triggerEighthStep(audioCtx, masterGain, step++, bpm);
+      }, eighthMs);
+
+      clockTimer = setInterval(() => {
+        const elapsed = Math.floor((Date.now() - startTime) / 1000);
+        const mm = String(Math.floor(elapsed / 60)).padStart(2, "0");
+        const ss = String(elapsed % 60).padStart(2, "0");
+        clockDisplay.textContent = `${mm}:${ss}`;
+      }, 500);
+
+      logMsg(`Reproduciendo arreglo variado (${bpm} BPM · ${document.getElementById("regionSelect").value} · ${document.getElementById("subgenreSelect").value}).`);
+    }
+
+    function stopPlayback() {
+      isPlaying = false;
+      clearInterval(stepTimer);
+      clearInterval(clockTimer);
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (audioCtx) {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+      }
+      clockDisplay.textContent = "00:00";
+    }
+
+    function audioBufferToWav(buffer) {
+      const numChannels = buffer.numberOfChannels;
+      const sampleRate = buffer.sampleRate;
+      const format = 1;
+      const bitDepth = 16;
+      const samples = buffer.length;
+      const blockAlign = numChannels * (bitDepth / 8);
+      const byteRate = sampleRate * blockAlign;
+      const dataSize = samples * blockAlign;
+      const arrayBuffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(arrayBuffer);
+
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, format, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, byteRate, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, bitDepth, true);
+      writeStr(36, "data");
+      view.setUint32(40, dataSize, true);
+
+      let offset = 44;
+      const channels = [];
+      for (let c = 0; c < numChannels; c++) channels.push(buffer.getChannelData(c));
+
+      for (let i = 0; i < samples; i++) {
+        for (let c = 0; c < numChannels; c++) {
+          let s = Math.max(-1, Math.min(1, channels[c][i]));
+          s = s < 0 ? s * 0x8000 : s * 0x7fff;
+          view.setInt16(offset, s, true);
+          offset += 2;
+        }
+      }
+      return new Blob([arrayBuffer], { type: "audio/wav" });
+    }
+
+    async function exportWavMix() {
+      const bpm = Number(document.getElementById("bpmInput").value) || 76;
+      const bars = Number(document.getElementById("barsInput").value) || 16;
+      const totalEighths = bars * 8;
+      const eighthSec = (60 / bpm) / 2;
+      const durationSec = totalEighths * eighthSec + 1.0;
+      const sampleRate = 44100;
+
+      const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      const offlineCtx = new OfflineCtx(2, Math.ceil(durationSec * sampleRate), sampleRate);
+
+      for (let step = 0; step < totalEighths; step++) {
+        triggerEighthStep(offlineCtx, offlineCtx.destination, step, bpm);
+      }
+
+      const rendered = await offlineCtx.startRendering();
+      const wavBlob = audioBufferToWav(rendered);
+      const url = URL.createObjectURL(wavBlob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "sonora-ia-studio-mezcla.wav";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      logMsg(`Mezcla WAV variada exportada (${bars} compases a ${bpm} BPM).`);
+    }
+
+    lyricsArea.addEventListener("input", updateLyricsStats);
+    document.getElementById("playBtn").addEventListener("click", startPlayback);
+    document.getElementById("stopBtn").addEventListener("click", () => {
+      stopPlayback();
+      logMsg("Reproducción detenida.");
+    });
+    document.getElementById("exportWavBtn").addEventListener("click", exportWavMix);
+
+    updateLyricsStats();
+    renderTracks();
+  </script>
+</body>
+</html>
