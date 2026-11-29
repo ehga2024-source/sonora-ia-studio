@@ -1,0 +1,1225 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sonora IA Studio — Estudio Autónomo + Backend API</title>
+  <style>
+    :root {
+      --bg: #0c0f17;
+      --panel: #141926;
+      --panel-2: #1b2234;
+      --border: #2a344d;
+      --text: #eef2ff;
+      --muted: #9aa7c7;
+      --accent: #5b8cff;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      border-bottom: 1px solid var(--border);
+      background: #101420;
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .badge {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.14);
+      color: #86efac;
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    main {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px;
+      display: grid;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 12px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 12px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    select, input[type="text"], input[type="url"], input[type="password"], input[type="number"], input[type="file"], textarea {
+      width: 100%;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+    }
+
+    textarea {
+      min-height: 170px;
+      resize: vertical;
+      line-height: 1.55;
+    }
+
+    .style-input {
+      min-height: 92px;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 8px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .tracks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+    }
+
+    .track {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .track-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .track-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .mini-btn.active-mute {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: var(--danger);
+      color: #fca5a5;
+    }
+
+    .mini-btn.active-solo {
+      background: rgba(245, 158, 11, 0.22);
+      border-color: var(--warn);
+      color: #fde68a;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px 15px;
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    button.success {
+      background: var(--accent-2);
+      color: #06210f;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 15px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status-box {
+      background: #0d121d;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.84rem;
+      color: #cbd5e1;
+      white-space: pre-wrap;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+
+    .ref-audio {
+      width: 100%;
+      margin-top: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>Sonora IA Studio</h1>
+      <div style="font-size:0.85rem;color:var(--muted);">Estudio autónomo · Conexión Backend API · Letra intacta · Style · 8 canales · WAV</div>
+    </div>
+    <span class="badge">GitHub Pages + Backend API</span>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2>0. Conexión a tu servidor / backend API (opcional)</h2>
+      <div class="grid-2">
+        <div>
+          <label for="apiUrlInput">URL de API del backend (endpoint POST)</label>
+          <input id="apiUrlInput" type="url" placeholder="https://tu-servidor-gpu.ejemplo.com/generate" />
+        </div>
+        <div>
+          <label for="apiKeyInput">Token / Bearer opcional (si tu API lo pide)</label>
+          <input id="apiKeyInput" type="password" placeholder="Opcional" />
+        </div>
+      </div>
+      <div class="actions" style="margin-top:12px;">
+        <button id="sendApiBtn" class="primary">Enviar Letra y Style al Backend</button>
+      </div>
+      <div style="margin-top:12px;">
+        <label for="backendAudioPlayer">Audio recibido desde el backend</label>
+        <audio id="backendAudioPlayer" class="ref-audio" controls></audio>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>1. Estilo, tipo de voz, instrumentos y control de sonido</h2>
+      <div class="grid-3">
+        <div>
+          <label for="regionSelect">Región</label>
+          <select id="regionSelect">
+            <option value="Latinoamérica y Caribe" selected>Latinoamérica y Caribe</option>
+            <option value="España y Mediterráneo">España y Mediterráneo</option>
+            <option value="Europa">Europa</option>
+            <option value="Norteamérica">Norteamérica</option>
+            <option value="Global">Global</option>
+          </select>
+        </div>
+        <div>
+          <label for="genreSelect">Género</label>
+          <select id="genreSelect">
+            <option value="Balada romántica" selected>Balada romántica</option>
+            <option value="Balada">Balada</option>
+            <option value="Acústico / Folk">Acústico / Folk</option>
+            <option value="Pop">Pop</option>
+          </select>
+        </div>
+        <div>
+          <label for="subgenreSelect">Subestilo</label>
+          <select id="subgenreSelect">
+            <option value="Balada romántica de dúo/piano" selected>Balada romántica de dúo/piano</option>
+            <option value="Balada íntima con cuerdas">Balada íntima con cuerdas</option>
+            <option value="Balada acústica emotiva">Balada acústica emotiva</option>
+            <option value="Balada suave con piano">Balada suave con piano</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-top:12px;">
+        <div>
+          <label for="voiceTypeSelect">Tipo de voz</label>
+          <select id="voiceTypeSelect">
+            <option value="Voz cálida romántica con aire y emoción" selected>Voz cálida romántica con aire y emoción</option>
+            <option value="Voz íntima y cercana para estrofa">Voz íntima y cercana para estrofa</option>
+            <option value="Voz grave y profunda con sentimiento">Voz grave y profunda con sentimiento</option>
+            <option value="Voz suave y brillante con fraseo melódico">Voz suave y brillante con fraseo melódico</option>
+          </select>
+        </div>
+        <div>
+          <label for="instrumentsPresetSelect">Instrumentos a usar</label>
+          <select id="instrumentsPresetSelect">
+            <option value="piano, cuerdas suaves con vibrato, bajo cálido, guitarra acústica y pulso suave" selected>Piano + cuerdas con vibrato + bajo + guitarra</option>
+            <option value="piano acústico expresivo y bajo cálido sin percusión">Piano acústico + bajo cálido (íntimo)</option>
+            <option value="guitarra acústica punteada, cuerdas y percusión suave">Guitarra punteada + cuerdas + pulso suave</option>
+            <option value="piano, bajo, cuerdas amplias y batería suave en coro">Banda de balada completa</option>
+          </select>
+        </div>
+        <div>
+          <label for="systemVoiceSelect">Voz del sistema (navegador)</label>
+          <select id="systemVoiceSelect">
+            <option value="">Automática del sistema</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-2" style="margin-top:12px;">
+        <div>
+          <label for="styleInput">Style (describe voz, interpretación e instrumentos a usar)</label>
+          <textarea id="styleInput" class="style-input" placeholder="Ej.: Voz cálida romántica con aire y emoción. Instrumentos: piano, cuerdas suaves con vibrato, bajo cálido, guitarra acústica y pulso suave..."></textarea>
+          <div class="actions" style="margin-top:8px;">
+            <button type="button" id="applyStyleSelectionsBtn" class="mini-btn">Aplicar selecciones a Style</button>
+            <button type="button" id="presetRomanticBtn" class="mini-btn">Base balada romántica</button>
+          </div>
+        </div>
+        <div>
+          <label for="voiceRefInput">Muestra de voz de referencia (audio guía)</label>
+          <input id="voiceRefInput" type="file" accept="audio/*" />
+          <div id="voiceRefInfo" class="meta-row" style="margin-top:6px;">
+            <span>Sin muestra de voz cargada</span>
+          </div>
+          <audio id="voiceRefPlayer" class="ref-audio" controls></audio>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-top:12px;">
+        <div>
+          <label for="bpmInput">Tempo (BPM)</label>
+          <input id="bpmInput" type="number" min="50" max="160" value="72" />
+        </div>
+        <div>
+          <label for="barsInput">Compases a generar/exportar</label>
+          <input id="barsInput" type="number" min="4" max="64" value="16" />
+        </div>
+        <div>
+          <label for="voiceModeSelect">Modo de voz al reproducir en navegador</label>
+          <select id="voiceModeSelect">
+            <option value="with-voice" selected>Fraseo natural por verso (voz sistema + Style)</option>
+            <option value="ref-only">Reproducir muestra de voz cargada</option>
+            <option value="instrumental-only">Solo instrumentos</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid-3" style="margin-top:12px;">
+        <div>
+          <label>Brillo instrumental: <span id="brightVal">2.0 kHz</span></label>
+          <input id="brightRange" type="range" min="800" max="4500" step="50" value="2000" />
+        </div>
+        <div>
+          <label>Profundidad de vibrato (cuerdas): <span id="vibratoVal">45%</span></label>
+          <input id="vibratoRange" type="range" min="0" max="100" step="1" value="45" />
+        </div>
+        <div>
+          <label>Pausa natural entre versos: <span id="pauseVal">450 ms</span></label>
+          <input id="pauseRange" type="range" min="150" max="1200" step="25" value="450" />
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. Letra intacta (no se altera ni resume)</h2>
+      <label for="lyricsArea">Escribe o pega tu letra completa</label>
+      <textarea id="lyricsArea" placeholder="Escribe aquí tu canción..."></textarea>
+      <div class="meta-row">
+        <span id="lyricsStats">0 líneas · 0 caracteres</span>
+        <span>Letra preservada tal como la escribes</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3. Consola de 8 canales</h2>
+      <div id="tracksContainer" class="tracks-grid"></div>
+    </section>
+
+    <section class="card">
+      <h2>4. Reproducción local, voz y exportación WAV</h2>
+      <div class="actions">
+        <button id="playBtn" class="primary">Reproducir arreglo + voz</button>
+        <button id="stopBtn" class="secondary">Detener</button>
+        <button id="exportWavBtn" class="success">Exportar mezcla WAV</button>
+        <button id="exportSpecBtn" class="secondary">Descargar ficha Style + Letra (JSON)</button>
+      </div>
+      <div style="margin-top:12px;">
+        <div class="meta-row" style="margin-bottom:6px;">
+          <span>Registro de estudio autónomo y API</span>
+          <span id="clockDisplay">00:00</span>
+        </div>
+        <div id="logBox" class="status-box">Listo. Puedes trabajar en local o configurar una URL de API para enviar letra y Style.</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const defaultTracks = [
+      { name: "Canal 1 · Voz principal / Guía", role: "lead", vol: 0.88, muted: false, solo: false, command: "Fraseo natural según Style" },
+      { name: "Canal 2 · Piano romántico", role: "chords", vol: 0.80, muted: false, solo: false, command: "Piano armónico con dinámica" },
+      { name: "Canal 3 · Bajo cálido", role: "bass", vol: 0.78, muted: false, solo: false, command: "Subgrave + armónico suave" },
+      { name: "Canal 4 · Guitarra punteada", role: "arp", vol: 0.64, muted: false, solo: false, command: "Ataque de cuerda pulsada" },
+      { name: "Canal 5 · Cuerdas con vibrato", role: "pad", vol: 0.65, muted: false, solo: false, command: "Ensemble desafinado + LFO" },
+      { name: "Canal 6 · Percusión modelada", role: "perc", vol: 0.54, muted: false, solo: false, command: "Bombo suave y textura filtrada" },
+      { name: "Canal 7 · Melodía / Contrapunto", role: "counter", vol: 0.48, muted: false, solo: false, command: "Frases melódicas de apoyo" },
+      { name: "Canal 8 · Bus / Compresor master", role: "amb", vol: 0.62, muted: false, solo: false, command: "Compresión y calidez general" }
+    ];
+
+    const tracks = structuredClone(defaultTracks);
+    const tracksContainer = document.getElementById("tracksContainer");
+    const lyricsArea = document.getElementById("lyricsArea");
+    const styleInput = document.getElementById("styleInput");
+    const voiceTypeSelect = document.getElementById("voiceTypeSelect");
+    const instrumentsPresetSelect = document.getElementById("instrumentsPresetSelect");
+    const systemVoiceSelect = document.getElementById("systemVoiceSelect");
+    const voiceRefInput = document.getElementById("voiceRefInput");
+    const voiceRefPlayer = document.getElementById("voiceRefPlayer");
+    const voiceRefInfo = document.getElementById("voiceRefInfo");
+    const apiUrlInput = document.getElementById("apiUrlInput");
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const sendApiBtn = document.getElementById("sendApiBtn");
+    const backendAudioPlayer = document.getElementById("backendAudioPlayer");
+    const lyricsStats = document.getElementById("lyricsStats");
+    const logBox = document.getElementById("logBox");
+    const clockDisplay = document.getElementById("clockDisplay");
+
+    const brightRange = document.getElementById("brightRange");
+    const vibratoRange = document.getElementById("vibratoRange");
+    const pauseRange = document.getElementById("pauseRange");
+
+    let audioCtx = null;
+    let isPlaying = false;
+    let stepTimer = null;
+    let clockTimer = null;
+    let voiceQueueTimer = null;
+    let startTime = 0;
+    let voiceRefMeta = null;
+    let availableVoices = [];
+
+    function logMsg(text) {
+      const stamp = new Date().toLocaleTimeString();
+      logBox.textContent = `[${stamp}] ${text}\n` + logBox.textContent;
+    }
+
+    function populateSystemVoices() {
+      if (!("speechSynthesis" in window)) return;
+      availableVoices = window.speechSynthesis.getVoices() || [];
+      const currentVal = systemVoiceSelect.value;
+      systemVoiceSelect.innerHTML = `<option value="">Automática del sistema</option>`;
+      availableVoices.forEach((v, i) => {
+        const opt = document.createElement("option");
+        opt.value = String(i);
+        opt.textContent = `${v.name} (${v.lang})`;
+        systemVoiceSelect.appendChild(opt);
+      });
+      if (currentVal) systemVoiceSelect.value = currentVal;
+    }
+
+    if ("speechSynthesis" in window) {
+      populateSystemVoices();
+      window.speechSynthesis.onvoiceschanged = populateSystemVoices;
+    }
+
+    function updateLyricsStats() {
+      const text = lyricsArea.value;
+      const lines = text.length ? text.split(/\r?\n/).length : 0;
+      lyricsStats.textContent = `${lines} líneas · ${text.length} caracteres`;
+    }
+
+    function buildStyleFromSelections() {
+      const voiceTxt = voiceTypeSelect.value;
+      const instTxt = instrumentsPresetSelect.value;
+      return `Tipo de voz: ${voiceTxt}. Instrumentos a usar: ${instTxt}. Dinámica de balada romántica con verso íntimo y coro emotivo.`;
+    }
+
+    function syncChannelCommandsFromStyle() {
+      const s = styleInput.value.toLowerCase();
+      if (s.includes("sin percusión") || s.includes("sin batería")) {
+        tracks[5].muted = true;
+      } else if (s.includes("batería") || s.includes("percusión") || s.includes("pulso")) {
+        tracks[5].muted = false;
+      }
+      renderTracks();
+    }
+
+    function renderTracks() {
+      tracksContainer.innerHTML = "";
+      tracks.forEach((t, idx) => {
+        const el = document.createElement("div");
+        el.className = "track";
+        el.innerHTML = `
+          <div class="track-top">
+            <span>${t.name}</span>
+            <div class="track-btns">
+              <button class="mini-btn ${t.solo ? "active-solo" : ""}" data-action="solo" data-idx="${idx}">S</button>
+              <button class="mini-btn ${t.muted ? "active-mute" : ""}" data-action="mute" data-idx="${idx}">M</button>
+            </div>
+          </div>
+          <label>Nivel: <span id="volVal-${idx}">${Math.round(t.vol * 100)}%</span></label>
+          <input type="range" min="0" max="1" step="0.01" value="${t.vol}" data-action="vol" data-idx="${idx}" />
+          <input type="text" value="${t.command}" placeholder="Indicación del canal..." data-action="cmd" data-idx="${idx}" />
+        `;
+        tracksContainer.appendChild(el);
+      });
+    }
+
+    tracksContainer.addEventListener("input", (e) => {
+      const idx = Number(e.target.dataset.idx);
+      const action = e.target.dataset.action;
+      if (Number.isNaN(idx)) return;
+      if (action === "vol") {
+        tracks[idx].vol = Number(e.target.value);
+        document.getElementById(`volVal-${idx}`).textContent = `${Math.round(tracks[idx].vol * 100)}%`;
+      } else if (action === "cmd") {
+        tracks[idx].command = e.target.value;
+      }
+    });
+
+    tracksContainer.addEventListener("click", (e) => {
+      const idx = Number(e.target.dataset.idx);
+      const action = e.target.dataset.action;
+      if (Number.isNaN(idx)) return;
+      if (action === "mute") {
+        tracks[idx].muted = !tracks[idx].muted;
+        renderTracks();
+      } else if (action === "solo") {
+        tracks[idx].solo = !tracks[idx].solo;
+        renderTracks();
+      }
+    });
+
+    brightRange.addEventListener("input", () => {
+      document.getElementById("brightVal").textContent = `${(Number(brightRange.value) / 1000).toFixed(1)} kHz`;
+    });
+
+    vibratoRange.addEventListener("input", () => {
+      document.getElementById("vibratoVal").textContent = `${vibratoRange.value}%`;
+    });
+
+    pauseRange.addEventListener("input", () => {
+      document.getElementById("pauseVal").textContent = `${pauseRange.value} ms`;
+    });
+
+    document.getElementById("applyStyleSelectionsBtn").addEventListener("click", () => {
+      styleInput.value = buildStyleFromSelections();
+      syncChannelCommandsFromStyle();
+      logMsg("Tipo de voz e instrumentos aplicados en Style.");
+    });
+
+    document.getElementById("presetRomanticBtn").addEventListener("click", () => {
+      voiceTypeSelect.value = "Voz cálida romántica con aire y emoción";
+      instrumentsPresetSelect.value = "piano, cuerdas suaves con vibrato, bajo cálido, guitarra acústica y pulso suave";
+      styleInput.value = buildStyleFromSelections();
+      document.getElementById("bpmInput").value = 72;
+      syncChannelCommandsFromStyle();
+      logMsg("Base de balada romántica cargada en Style.");
+    });
+
+    styleInput.addEventListener("change", syncChannelCommandsFromStyle);
+
+    voiceRefInput.addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      voiceRefPlayer.src = url;
+
+      let durationSec = null;
+      try {
+        const buf = await file.arrayBuffer();
+        const tempCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const decoded = await tempCtx.decodeAudioData(buf);
+        durationSec = Number(decoded.duration.toFixed(2));
+        tempCtx.close().catch(() => {});
+      } catch (_) {}
+
+      voiceRefMeta = {
+        fileName: file.name,
+        mimeType: file.type || "audio/*",
+        sizeKB: Math.round(file.size / 1024),
+        durationSec
+      };
+
+      voiceRefInfo.innerHTML = `<span>Referencia: <strong>${file.name}</strong>${durationSec ? ` (${durationSec}s)` : ""}</span>`;
+      logMsg(`Muestra de voz cargada: ${file.name}${durationSec ? ` [${durationSec}s]` : ""}.`);
+    });
+
+    function buildPayload() {
+      return {
+        studio: "Sonora IA Studio",
+        region: document.getElementById("regionSelect").value,
+        genre: document.getElementById("genreSelect").value,
+        subgenre: document.getElementById("subgenreSelect").value,
+        voiceType: voiceTypeSelect.value,
+        instrumentsPreset: instrumentsPresetSelect.value,
+        style: styleInput.value,
+        soundControls: {
+          brightnessHz: Number(brightRange.value),
+          vibratoPercent: Number(vibratoRange.value),
+          versePauseMs: Number(pauseRange.value)
+        },
+        bpm: Number(document.getElementById("bpmInput").value) || 72,
+        bars: Number(document.getElementById("barsInput").value) || 16,
+        voiceReference: voiceRefMeta,
+        lyricsPreserved: true,
+        lyrics: lyricsArea.value,
+        tracks
+      };
+    }
+
+    async function sendToBackendApi() {
+      const url = apiUrlInput.value.trim();
+      if (!url) {
+        logMsg("Introduce primero la URL de tu API en el campo de conexión.");
+        return;
+      }
+
+      const headers = { "Content-Type": "application/json" };
+      const token = apiKeyInput.value.trim();
+      if (token) {
+        headers["Authorization"] = `Bearer ${token}`;
+      }
+
+      sendApiBtn.disabled = true;
+      logMsg(`Enviando letra intacta y Style a ${url}...`);
+
+      try {
+        const res = await fetch(url, {
+          method: "POST",
+          headers,
+          body: JSON.stringify(buildPayload())
+        });
+
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status} (${res.statusText})`);
+        }
+
+        const contentType = res.headers.get("content-type") || "";
+        if (contentType.startsWith("audio/")) {
+          const blob = await res.blob();
+          const audioUrl = URL.createObjectURL(blob);
+          backendAudioPlayer.src = audioUrl;
+          backendAudioPlayer.play().catch(() => {});
+          logMsg("Audio recibido directamente desde el backend y cargado en el reproductor.");
+        } else {
+          const data = await res.json();
+          if (data.audioUrl) {
+            backendAudioPlayer.src = data.audioUrl;
+            backendAudioPlayer.play().catch(() => {});
+            logMsg("URL de audio recibida desde el backend y cargada en el reproductor.");
+          } else if (data.audioBase64) {
+            const mime = data.mimeType || "audio/wav";
+            backendAudioPlayer.src = `data:${mime};base64,${data.audioBase64}`;
+            backendAudioPlayer.play().catch(() => {});
+            logMsg("Audio en base64 recibido desde el backend y cargado en el reproductor.");
+          } else {
+            logMsg(`Respuesta JSON recibida del backend: ${JSON.stringify(data).slice(0, 220)}`);
+          }
+        }
+      } catch (err) {
+        logMsg(`Error al conectar con el backend API: ${err.message}. Revisa URL, HTTPS, CORS o que el servidor esté activo.`);
+      } finally {
+        sendApiBtn.disabled = false;
+      }
+    }
+
+    function isTrackAudible(track) {
+      if (track.muted) return false;
+      const anySolo = tracks.some(t => t.solo);
+      return anySolo ? track.solo : true;
+    }
+
+    function createMasterBus(ctx) {
+      const compressor = ctx.createDynamicsCompressor();
+      compressor.threshold.setValueAtTime(-16, ctx.currentTime);
+      compressor.knee.setValueAtTime(18, ctx.currentTime);
+      compressor.ratio.setValueAtTime(4, ctx.currentTime);
+      compressor.attack.setValueAtTime(0.01, ctx.currentTime);
+      compressor.release.setValueAtTime(0.18, ctx.currentTime);
+
+      const warmth = ctx.createBiquadFilter();
+      warmth.type = "lowshelf";
+      warmth.frequency.setValueAtTime(180, ctx.currentTime);
+      warmth.gain.setValueAtTime(3.0, ctx.currentTime);
+
+      const air = ctx.createBiquadFilter();
+      air.type = "lowpass";
+      air.frequency.setValueAtTime(Number(brightRange.value) || 2000, ctx.currentTime);
+
+      const masterGain = ctx.createGain();
+      const ambTrack = tracks[7];
+      masterGain.gain.value = isTrackAudible(ambTrack) ? Math.max(0.25, ambTrack.vol) : 0.72;
+
+      warmth.connect(air).connect(compressor).connect(masterGain).connect(ctx.destination);
+      return warmth;
+    }
+
+    function playNoiseTexture(ctx, dest, { start, dur, filterFreq = 2800, gainPeak = 0.03 }) {
+      const length = Math.max(1, Math.floor(ctx.sampleRate * dur));
+      const buffer = ctx.createBuffer(1, length, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) {
+        data[i] = (Math.random() * 2 - 1) * (1 - i / length);
+      }
+
+      const src = ctx.createBufferSource();
+      src.buffer = buffer;
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.setValueAtTime(filterFreq, start);
+      filter.Q.setValueAtTime(1.2, start);
+
+      const gain = ctx.createGain();
+      gain.gain.setValueAtTime(0.0005, start);
+      gain.gain.linearRampToValueAtTime(Math.max(0.001, gainPeak), start + 0.008);
+      gain.gain.exponentialRampToValueAtTime(0.0004, start + dur);
+
+      src.connect(filter).connect(gain).connect(dest);
+      src.start(start);
+      src.stop(start + dur + 0.01);
+    }
+
+    function playStringPad(ctx, dest, { freq, start, dur, gainPeak = 0.04, filterFreq = 800 }) {
+      const vibDepthHz = (Number(vibratoRange.value) / 100) * 4.5;
+      const lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+      lfo.type = "sine";
+      lfo.frequency.setValueAtTime(5.2, start);
+      lfoGain.gain.setValueAtTime(vibDepthHz, start);
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(filterFreq, start);
+
+      const env = ctx.createGain();
+      env.gain.setValueAtTime(0.0006, start);
+      env.gain.linearRampToValueAtTime(Math.max(0.001, gainPeak), start + Math.min(0.22, dur * 0.25));
+      env.gain.exponentialRampToValueAtTime(0.0005, start + dur);
+
+      [-6, 6].forEach(detuneCents => {
+        const osc = ctx.createOscillator();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(freq, start);
+        osc.detune.setValueAtTime(detuneCents, start);
+        lfo.connect(lfoGain).connect(osc.frequency);
+        osc.connect(filter);
+      });
+
+      filter.connect(env).connect(dest);
+      lfo.start(start);
+      lfo.stop(start + dur + 0.03);
+    }
+
+    function playPluckedNote(ctx, dest, { freq, start, dur, gainPeak = 0.06 }) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, start);
+
+      const filter = ctx.createBiquadFilter();
+      filter.type = "lowpass";
+      filter.frequency.setValueAtTime(Math.min(3600, freq * 6), start);
+      filter.frequency.exponentialRampToValueAtTime(Math.max(220, freq * 1.4), start + dur);
+
+      gain.gain.setValueAtTime(0.0008, start);
+      gain.gain.linearRampToValueAtTime(Math.max(0.001, gainPeak), start + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0006, start + dur);
+
+      osc.connect(filter).connect(gain).connect(dest);
+      osc.start(start);
+      osc.stop(start + dur + 0.02);
+    }
+
+    function parseStyleParams() {
+      const s = styleInput.value.toLowerCase();
+      let rate = 0.90;
+      let pitch = 0.96;
+
+      if (s.includes("lenta") || s.includes("íntim") || s.includes("suave") || s.includes("balada") || s.includes("calma") || s.includes("románt")) rate -= 0.08;
+      if (s.includes("rápid") || s.includes("enérg") || s.includes("arriba") || s.includes("animad")) rate += 0.14;
+      if (s.includes("grave") || s.includes("profund") || s.includes("baja") || s.includes("cálid")) pitch -= 0.08;
+      if (s.includes("agud") || s.includes("brillant") || s.includes("alta")) pitch += 0.12;
+
+      return {
+        rate: Math.min(1.5, Math.max(0.65, rate)),
+        pitch: Math.min(1.4, Math.max(0.6, pitch))
+      };
+    }
+
+    function getSectionDynamic(bar) {
+      const posInCycle = bar % 16;
+      if (posInCycle < 4) return { name: "Verso íntimo", energy: 0.72, chorus: false };
+      if (posInCycle < 8) return { name: "Transición / Pre-coro", energy: 0.92, chorus: false };
+      return { name: "Coro emotivo", energy: 1.15, chorus: true };
+    }
+
+    function getChordVoicings(sectionIdx) {
+      const progressions = [
+        [
+          [261.63, 329.63, 392.00, 493.88],
+          [220.00, 261.63, 329.63, 392.00],
+          [174.61, 220.00, 261.63, 349.23],
+          [196.00, 246.94, 293.66, 349.23]
+        ],
+        [
+          [174.61, 220.00, 261.63, 349.23],
+          [196.00, 246.94, 293.66, 329.63],
+          [329.63, 392.00, 493.88, 587.33],
+          [220.00, 261.63, 329.63, 392.00]
+        ]
+      ];
+      return progressions[sectionIdx % progressions.length];
+    }
+
+    function playTone(ctx, dest, { freq, type = "sine", start, dur, gainPeak = 0.08, filterFreq = null }) {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, start);
+
+      gain.gain.setValueAtTime(0.0008, start);
+      gain.gain.linearRampToValueAtTime(Math.max(0.001, gainPeak), start + Math.min(0.05, dur * 0.25));
+      gain.gain.exponentialRampToValueAtTime(0.0007, start + dur);
+
+      if (filterFreq) {
+        const filter = ctx.createBiquadFilter();
+        filter.type = "lowpass";
+        filter.frequency.setValueAtTime(filterFreq, start);
+        osc.connect(filter).connect(gain).connect(dest);
+      } else {
+        osc.connect(gain).connect(dest);
+      }
+
+      osc.start(start);
+      osc.stop(start + dur + 0.02);
+    }
+
+    function triggerEighthStep(ctx, dest, step, bpm) {
+      const eighthSec = (60 / bpm) / 2;
+      const now = ctx.currentTime;
+      const bar = Math.floor(step / 8);
+      const section = Math.floor(bar / 8);
+      const eighthInBar = step % 8;
+      const dyn = getSectionDynamic(bar);
+      const styleText = styleInput.value.toLowerCase();
+
+      const usePiano = !styleText.includes("sin piano");
+      const useBass = !styleText.includes("sin bajo");
+      const useGuitar = !styleText.includes("sin guitarra");
+      const useStrings = !styleText.includes("sin cuerdas");
+      const usePerc = !styleText.includes("sin percusión") && !styleText.includes("sin batería");
+
+      const chords = getChordVoicings(section);
+      const chord = chords[bar % chords.length];
+      const root = chord[0];
+      const fifth = chord[2] || root * 1.5;
+
+      if (usePiano && isTrackAudible(tracks[1])) {
+        if (eighthInBar === 0) {
+          chord.forEach((note, idx) => {
+            const freq = dyn.chorus && idx === 3 ? note * 2 : note;
+            playTone(ctx, dest, {
+              freq,
+              type: "triangle",
+              start: now,
+              dur: eighthSec * 6.0,
+              gainPeak: 0.065 * tracks[1].vol * dyn.energy,
+              filterFreq: dyn.chorus ? 2300 : 1650
+            });
+            if (idx === 0) {
+              playTone(ctx, dest, {
+                freq: freq * 2,
+                type: "sine",
+                start: now,
+                dur: eighthSec * 3.0,
+                gainPeak: 0.02 * tracks[1].vol * dyn.energy
+              });
+            }
+          });
+        } else if (eighthInBar === 4 && (dyn.chorus || bar % 2 === 1)) {
+          chord.slice(1).forEach(note => {
+            playTone(ctx, dest, {
+              freq: note,
+              type: "triangle",
+              start: now,
+              dur: eighthSec * 3.2,
+              gainPeak: 0.045 * tracks[1].vol * dyn.energy,
+              filterFreq: 1750
+            });
+          });
+        }
+      }
+
+      if (useBass && isTrackAudible(tracks[2])) {
+        if (eighthInBar === 0) {
+          playTone(ctx, dest, {
+            freq: root * 0.5,
+            type: "sine",
+            start: now,
+            dur: eighthSec * 3.2,
+            gainPeak: 0.19 * tracks[2].vol * dyn.energy
+          });
+          playTone(ctx, dest, {
+            freq: root,
+            type: "triangle",
+            start: now,
+            dur: eighthSec * 1.4,
+            gainPeak: 0.045 * tracks[2].vol * dyn.energy,
+            filterFreq: 650
+          });
+        } else if (eighthInBar === 4) {
+          playTone(ctx, dest, {
+            freq: dyn.chorus && bar % 2 === 1 ? root : fifth * 0.5,
+            type: "sine",
+            start: now,
+            dur: eighthSec * 3.0,
+            gainPeak: 0.16 * tracks[2].vol * dyn.energy
+          });
+        } else if (eighthInBar === 7 && dyn.chorus) {
+          playTone(ctx, dest, {
+            freq: fifth * 0.5612,
+            type: "sine",
+            start: now,
+            dur: eighthSec * 0.9,
+            gainPeak: 0.11 * tracks[2].vol
+          });
+        }
+      }
+
+      if (useGuitar && isTrackAudible(tracks[3])) {
+        const arpOrders = [
+          [0, 1, 2, 3, 2, 1, 2, 3],
+          [0, 2, 1, 3, 1, 2, 3, 2],
+          [1, 2, 3, 2, 0, 2, 3, 1]
+        ];
+        const order = arpOrders[bar % arpOrders.length];
+        const arpFreq = chord[order[eighthInBar] % chord.length];
+        const accent = eighthInBar % 2 === 0 ? 1.0 : 0.65;
+
+        playPluckedNote(ctx, dest, {
+          freq: arpFreq,
+          start: now,
+          dur: eighthSec * 1.5,
+          gainPeak: 0.062 * tracks[3].vol * accent * (dyn.chorus ? 0.85 : 1.05)
+        });
+      }
+
+      if (useStrings && isTrackAudible(tracks[4]) && eighthInBar === 0 && bar % 2 === 0) {
+        playStringPad(ctx, dest, {
+          freq: root * 0.5,
+          start: now,
+          dur: eighthSec * 15.6,
+          gainPeak: (dyn.chorus ? 0.052 : 0.030) * tracks[4].vol,
+          filterFreq: dyn.chorus ? 960 : 520
+        });
+      }
+
+      if (usePerc && isTrackAudible(tracks[5])) {
+        if (eighthInBar === 0 || (dyn.chorus && eighthInBar === 4)) {
+          const kickOsc = ctx.createOscillator();
+          const kickGain = ctx.createGain();
+          kickOsc.type = "sine";
+          kickOsc.frequency.setValueAtTime(135, now);
+          kickOsc.frequency.exponentialRampToValueAtTime(50, now + 0.12);
+          kickGain.gain.setValueAtTime(0.11 * tracks[5].vol * dyn.energy, now);
+          kickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          kickOsc.connect(kickGain).connect(dest);
+          kickOsc.start(now);
+          kickOsc.stop(now + 0.14);
+        }
+        if (eighthInBar === 2 || eighthInBar === 6) {
+          playNoiseTexture(ctx, dest, {
+            start: now,
+            dur: 0.075,
+            filterFreq: 3100,
+            gainPeak: (dyn.chorus ? 0.038 : 0.022) * tracks[5].vol
+          });
+        }
+      }
+
+      if (isTrackAudible(tracks[6])) {
+        const steps = dyn.chorus ? [0, 4, 6] : [2, 6];
+        if (steps.includes(eighthInBar)) {
+          const melNote = chord[(eighthInBar + bar) % chord.length] * 1.5;
+          playPluckedNote(ctx, dest, {
+            freq: melNote,
+            start: now,
+            dur: eighthSec * 1.9,
+            gainPeak: 0.045 * tracks[6].vol * dyn.energy
+          });
+        }
+      }
+    }
+
+    function speakLineByLine() {
+      const mode = document.getElementById("voiceModeSelect").value;
+      const track1 = tracks[0];
+      if (mode === "instrumental-only" || !isTrackAudible(track1)) return;
+
+      if (mode === "ref-only" && voiceRefPlayer.src) {
+        voiceRefPlayer.volume = Math.min(1, Math.max(0, track1.vol));
+        voiceRefPlayer.currentTime = 0;
+        voiceRefPlayer.play().catch(() => {});
+        return;
+      }
+
+      const rawText = lyricsArea.value;
+      if (!rawText.trim() || !("speechSynthesis" in window)) return;
+
+      const phrases = rawText
+        .split(/\r?\n/)
+        .flatMap(line => line.split(/(?<=[,;:.!?…])\s+/))
+        .map(s => s.trim())
+        .filter(Boolean);
+
+      if (!phrases.length) return;
+
+      const { rate, pitch } = parseStyleParams();
+      const chosenVoiceIdx = Number(systemVoiceSelect.value);
+      const chosenVoice = !Number.isNaN(chosenVoiceIdx) && availableVoices[chosenVoiceIdx]
+        ? availableVoices[chosenVoiceIdx]
+        : null;
+      const basePause = Number(pauseRange.value) || 450;
+
+      window.speechSynthesis.cancel();
+      clearTimeout(voiceQueueTimer);
+
+      let index = 0;
+      const speakNext = () => {
+        if (!isPlaying || index >= phrases.length) return;
+        const phrase = phrases[index];
+        const utter = new SpeechSynthesisUtterance(phrase);
+        if (chosenVoice) {
+          utter.voice = chosenVoice;
+          utter.lang = chosenVoice.lang;
+        } else {
+          utter.lang = "es-ES";
+        }
+
+        const microJitter = ((index % 3) - 1) * 0.025;
+        utter.rate = Math.min(1.6, Math.max(0.65, rate + microJitter * 0.5));
+        utter.pitch = Math.min(1.5, Math.max(0.6, pitch + microJitter));
+        utter.volume = Math.min(1, Math.max(0, track1.vol));
+
+        utter.onend = () => {
+          index++;
+          if (isPlaying && index < phrases.length) {
+            const extraPause = /[.!?…]$/.test(phrase) ? 240 : 0;
+            voiceQueueTimer = setTimeout(speakNext, basePause + extraPause);
+          }
+        };
+        window.speechSynthesis.speak(utter);
+      };
+
+      speakNext();
+    }
+
+    function startPlayback() {
+      stopPlayback();
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContextClass();
+
+      const masterBus = createMasterBus(audioCtx);
+      const bpm = Number(document.getElementById("bpmInput").value) || 72;
+      const eighthMs = ((60 / bpm) / 2) * 1000;
+      let step = 0;
+
+      isPlaying = true;
+      startTime = Date.now();
+      triggerEighthStep(audioCtx, masterBus, step++, bpm);
+      speakLineByLine();
+
+      stepTimer = setInterval(() => {
+        if (!isPlaying || !audioCtx) return;
+        triggerEighthStep(audioCtx, masterBus, step++, bpm);
+      }, eighthMs);
+
+      clockTimer = setInterval(() => {
+        const elapsed = Math.floor((Date.now() - startTime) / 1000);
+        const mm = String(Math.floor(elapsed / 60)).padStart(2, "0");
+        const ss = String(elapsed % 60).padStart(2, "0");
+        clockDisplay.textContent = `${mm}:${ss}`;
+      }, 500);
+
+      logMsg(`Reproduciendo (${bpm} BPM) · Brillo ${brightRange.value}Hz · Vibrato ${vibratoRange.value}%.`);
+    }
+
+    function stopPlayback() {
+      isPlaying = false;
+      clearInterval(stepTimer);
+      clearInterval(clockTimer);
+      clearTimeout(voiceQueueTimer);
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+      if (!voiceRefPlayer.paused) {
+        voiceRefPlayer.pause();
+      }
+      if (audioCtx) {
+        audioCtx.close().catch(() => {});
+        audioCtx = null;
+      }
+      clockDisplay.textContent = "00:00";
+    }
+
+    function audioBufferToWav(buffer) {
+      const numChannels = buffer.numberOfChannels;
+      const sampleRate = buffer.sampleRate;
+      const format = 1;
+      const bitDepth = 16;
+      const samples = buffer.length;
+      const blockAlign = numChannels * (bitDepth / 8);
+      const byteRate = sampleRate * blockAlign;
+      const dataSize = samples * blockAlign;
+      const arrayBuffer = new ArrayBuffer(44 + dataSize);
+      const view = new DataView(arrayBuffer);
+
+      const writeStr = (offset, str) => {
+        for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+      };
+
+      writeStr(0, "RIFF");
+      view.setUint32(4, 36 + dataSize, true);
+      writeStr(8, "WAVE");
+      writeStr(12, "fmt ");
+      view.setUint32(16, 16, true);
+      view.setUint16(20, format, true);
+      view.setUint16(22, numChannels, true);
+      view.setUint32(24, sampleRate, true);
+      view.setUint32(28, byteRate, true);
+      view.setUint16(32, blockAlign, true);
+      view.setUint16(34, bitDepth, true);
+      writeStr(36, "data");
+      view.setUint32(40, dataSize, true);
+
+      let offset = 44;
+      const channels = [];
+      for (let c = 0; c < numChannels; c++) channels.push(buffer.getChannelData(c));
+
+      for (let i = 0; i < samples; i++) {
+        for (let c = 0; c < numChannels; c++) {
+          let s = Math.max(-1, Math.min(1, channels[c][i]));
+          s = s < 0 ? s * 0x8000 : s * 0x7fff;
+          view.setInt16(offset, s, true);
+          offset += 2;
+        }
+      }
+      return new Blob([arrayBuffer], { type: "audio/wav" });
+    }
+
+    async function exportWavMix() {
+      const bpm = Number(document.getElementById("bpmInput").value) || 72;
+      const bars = Number(document.getElementById("barsInput").value) || 16;
+      const totalEighths = bars * 8;
+      const eighthSec = (60 / bpm) / 2;
+      const durationSec = totalEighths * eighthSec + 1.0;
+      const sampleRate = 44100;
+
+      const OfflineCtx = window.OfflineAudioContext || window.webkitOfflineAudioContext;
+      const offlineCtx = new OfflineCtx(2, Math.ceil(durationSec * sampleRate), sampleRate);
+      const offlineBus = createMasterBus(offlineCtx);
+
+      for (let step = 0; step < totalEighths; step++) {
+        triggerEighthStep(offlineCtx, offlineBus, step, bpm);
+      }
+
+      const rendered = await offlineCtx.startRendering();
+      const wavBlob = audioBufferToWav(rendered);
+      const url = URL.createObjectURL(wavBlob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "sonora-ia-studio-balada.wav";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      logMsg(`Mezcla WAV exportada (${bars} compases a ${bpm} BPM).`);
+    }
+
+    function exportProjectSpecJson() {
+      const blob = new Blob([JSON.stringify(buildPayload(), null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "sonora-proyecto-style-letra.json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 4000);
+      logMsg("Ficha JSON descargada con Style, referencia de voz y letra intacta.");
+    }
+
+    styleInput.value = buildStyleFromSelections();
+    lyricsArea.addEventListener("input", updateLyricsStats);
+    sendApiBtn.addEventListener("click", sendToBackendApi);
+    document.getElementById("playBtn").addEventListener("click", startPlayback);
+    document.getElementById("stopBtn").addEventListener("click", () => {
+      stopPlayback();
+      logMsg("Reproducción detenida.");
+    });
+    document.getElementById("exportWavBtn").addEventListener("click", exportWavMix);
+    document.getElementById("exportSpecBtn").addEventListener("click", exportProjectSpecJson);
+
+    updateLyricsStats();
+    renderTracks();
+  </script>
+</body>
+</html>
